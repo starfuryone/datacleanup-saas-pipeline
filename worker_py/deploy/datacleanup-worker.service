@@ -1,0 +1,36 @@
+[Unit]
+Description=DataCleanup Worker Service
+After=network.target redis.service
+Wants=network.target
+Requires=redis.service
+
+[Service]
+Type=simple
+User=datacleanup
+Group=datacleanup
+WorkingDirectory=/opt/datacleanup/worker
+ExecStart=/opt/datacleanup/worker/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8090 --workers 4
+Restart=always
+RestartSec=5
+Environment=PATH=/opt/datacleanup/worker/venv/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/opt/datacleanup/.env
+
+# Resource limits
+LimitNOFILE=65536
+MemoryLimit=2G
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/datacleanup
+CapabilityBoundingSet=
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=datacleanup-worker
+
+[Install]
+WantedBy=multi-user.target
